@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>本当に聴く</title>
+<meta name="claude:search" content="「本当に聴く」を学び、日々練習するための傾聴トレーニングアプリ。相手が『受け取られた』体験に残る聴き方を、考え方・見分けドリル・タイマー付きの練習・記録の4つの画面で身につける。聴いている最中に浮かんだ『付け足し』をタップで数え、終わったら相手の世界を書き留める。コーチング、傾聴ワーク、リスニング練習帳。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#170d1a);--ink:light-dark(#1d1320,#f3ecf4);--mute:light-dark(#6b5d6e,#b9a9bc);
+--field:light-dark(#3b1f3f,#2a1530);--onf:#fbf4fb;--panel:light-dark(#f6f0f6,#221626);--line:light-dark(#e4d9e5,#3a2a3e);
+--acc:light-dark(#e2492c,#ff7a5c);--soft:light-dark(#fde9e4,#3a1e1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.7 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+header{background:var(--field);color:var(--onf);padding-bottom:0!important}
+header h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 8px;font-weight:700;letter-spacing:.02em}
+header p{margin:0;max-width:640px;opacity:.88}
+nav{display:flex;gap:4px;margin-top:22px;overflow-x:auto}
+nav a{flex:none;color:var(--onf);text-decoration:none;padding:12px 18px;border-radius:12px 12px 0 0;font-weight:500;opacity:.75;min-height:44px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+nav a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+section[data-v]{display:none}section[data-v].on{display:block}
+h2{font-size:clamp(24px,3.4vw,32px);line-height:1.2;margin:0 0 12px}
+h3{font-size:19px;margin:0 0 6px}
+p{max-width:68ch}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:8px 16px;cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+textarea{min-height:88px;resize:vertical}
+label{display:block;font-weight:500;margin:14px 0 6px}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.card{background:var(--panel);border-radius:16px;padding:20px}
+/* practice */
+.stage{display:grid;gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}}
+.ring{position:relative;width:min(100%,300px);aspect-ratio:1;margin:0 auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .t b{font-size:clamp(40px,9vw,56px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.ring .t span{display:block;color:var(--mute);font-size:14px;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.taps{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
+.taps button{text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg);line-height:1.35}
+.taps button b{background:var(--soft);color:var(--acc);border-radius:99px;min-width:30px;text-align:center;padding:2px 8px;font-variant-numeric:tabular-nums}
+.taps button.hit{border-color:var(--acc)}
+.cue{background:var(--field);color:var(--onf);border-radius:16px;padding:18px 20px}
+.cue p{margin:0}
+/* learn */
+.steps{display:grid;gap:10px}
+.step{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center}
+.step i{display:block;height:14px;border-radius:99px;background:var(--line)}
+.step.go i{background:var(--acc)}
+@media(max-width:520px){.step{grid-template-columns:minmax(0,1fr)}}
+.futures{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
+.fut{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.fut b{display:block}
+.maze{display:grid;gap:8px}
+.maze div{display:grid;grid-template-columns:2em minmax(0,1fr);gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.maze div span:first-child{color:var(--acc);font-weight:700}
+blockquote{margin:0;padding:14px 18px;border-left:4px solid var(--acc);background:var(--panel);border-radius:0 12px 12px 0}
+/* drill */
+.q{font-size:18px}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));margin-top:14px}
+.opts button{text-align:left;background:var(--bg)}
+.opts button.ok{border-color:#2e8b57;background:light-dark(#e6f4ec,#143323)}
+.opts button.ng{border-color:var(--acc);background:var(--soft)}
+.meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--acc)}
+/* log */
+.stats{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.stats div b{display:block;font-size:40px;line-height:1.1}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:9em minmax(0,1fr) 2.5em;gap:10px;align-items:center;font-size:15px}
+.bar i{display:block;height:12px;border-radius:99px;background:var(--acc)}
+.entry{border-top:1px solid var(--line);padding:14px 0}
+.entry h3{font-size:17px}
+.empty{padding:28px;border:2px dashed var(--line);border-radius:16px;text-align:center;color:var(--mute)}
+dialog{border:0;border-radius:18px;padding:24px;max-width:min(560px,92vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>本当に聴く</h1>
+  <p>相手を「聞いてもらった」ではなく「受け取られた」に残す。何も足さず、何も引かず、何もなしから聴く練習帳。</p>
+  <nav class="scroll" aria-label="画面">
+   <a href="#practice">聴く</a>
+   <a href="#learn">学ぶ</a>
+   <a href="#drill">見分ける</a>
+   <a href="#log">記録</a>
+  </nav>
+ </div>
+</header>
+
+<main>
+<!-- 聴く -->
+<section data-v="practice" class="band">
+ <div class="wrap stage">
+  <div>
+   <div class="ring">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+     <circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="8"/>
+     <circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="var(--acc)" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/>
+    </svg>
+    <div class="t"><div><b id="clock">0:00</b><span id="clockSub">聴いている時間</span></div></div>
+   </div>
+   <div class="row" style="justify-content:center;margin-top:16px">
+    <button class="pri" id="startBtn">聴きはじめる</button>
+    <button id="endBtn">終わって振り返る</button>
+    <button id="resetBtn">リセット</button>
+   </div>
+   <div class="cue" style="margin-top:20px"><p id="cueText"></p></div>
+  </div>
+  <div>
+   <h2>いま、何を付け足した？</h2>
+   <p class="mute">聴いている途中で、自分の中に浮かんだものに気づいたらタップ。責めずに数えるだけ。気づけたら、また何もなしに戻ります。</p>
+   <div class="taps" id="taps"></div>
+   <label for="who">誰を聴いている？</label>
+   <input id="who" placeholder="例：息子、部下のAさん、母">
+   <label for="said">相手がくり返し言っていること</label>
+   <input id="said" placeholder="例：どうせ明日も失敗する">
+   <p class="small mute" style="margin-top:14px">タップの数は少ないほど良い、ではありません。気づいた回数だけ、何もなしに戻れています。</p>
+  </div>
+ </div>
+</section>
+
+<!-- 学ぶ -->
+<section data-v="learn" class="band">
+ <div class="wrap">
+  <h2>「聞く」と「受け取る」は違う</h2>
+  <p>「聞いている」は聴き手の側で起きること。「受け取られた」は話し手の側で起きること。聴き手がどれだけ聞いたつもりでも、相手が受け取られた体験に残されていなければ、本当の聞くは起きていません。</p>
+  <div class="steps card" style="margin:20px 0 36px">
+   <div class="step"><b>聞いてもらった</b><i style="width:40%"></i></div>
+   <div class="step"><b>理解してもらった</b><i style="width:65%"></i></div>
+   <div class="step"><b>賛成してもらった</b><i style="width:50%"></i></div>
+   <div class="step go"><b>受け取られた</b><i style="width:100%"></i></div>
+   <p class="small mute" style="margin:6px 0 0">目指すのは一番下だけ。賛成してもらうこととは別もの。カーボン紙の複写のように、話し手のところにあるものと「まったく同じ写し」が聴き手のところにある体験です。</p>
+  </div>
+
+  <div class="grid">
+   <div>
+    <h2>まず、テーブルの上に全部出してもらう</h2>
+    <p>人は過去を未来に持ち込みます。「前に失敗したから、明日も絶対失敗する」。これが話し手の未来に保管された過去。取り除く前に、まず相手が実際に向かって生きている未来を、言わせないのではなく、全部出してもらいます。</p>
+   </div>
+   <div class="futures" id="futures"></div>
+  </div>
+
+  <h2 style="margin-top:44px">抵抗になる「付け足し」</h2>
+  <p>聴く中にわずかでも抵抗があると、相手の「受け取られていない」体験は増大します。言われたことが、あなたに着地する前に評価・判断の迷宮をくぐらずに済むように。</p>
+  <div class="maze card" id="maze"></div>
+
+  <div class="grid" style="margin-top:44px">
+   <div>
+    <h2>再創作する</h2>
+    <p>賛成も反対もしない。言いなりになることでもない。相手のところに実際にある思い・気持ち・世界を、自分のところでもう一度つくる。相手がしている体験を、自分のところでする。</p>
+    <p>問いはひとつ。<b>この人は、どんな世界からこれを言っているんだろう？</b></p>
+   </div>
+   <div>
+    <h2>できたかどうかの見分け方</h2>
+    <p>人は受け取られるまで、同じことを言い続けます。小声になっても言い続けます。</p>
+    <p>だから、<b>相手が同じことをくり返すのをやめたら</b>、受け取られた体験に残せたしるし。相手が「もう何も言うことはない」という完了に残されると、そこに空っぽの空間が生まれ、新しい未来や可能性が入ってきます。</p>
+   </div>
+  </div>
+
+  <h2 style="margin-top:44px">野菜の話</h2>
+  <div class="grid">
+   <blockquote>一人暮らしを始めた息子に、母は会うたび「野菜食べてるの？」と言う。息子は「食べてるよ、うるさいな」と返す。言えば言うほど、母はもっと強く言うようになった。</blockquote>
+   <blockquote>あるとき息子は、母がどんな世界で言っているのかを聴いてみた。息子の体を本気で心配しているんだ、と初めて受け取った。「心配してくれてたんだね、ありがとう」。そこから母はその言葉を言わなくなった。</blockquote>
+  </div>
+  <p class="small mute" style="margin-top:12px">母が強く言うようになったのは、息子が抵抗して受け取っていなかったから。賛成したわけでも、野菜を食べるようになったわけでもない。受け取っただけ。気をつけたいのは、これは自分にだけ使える道具だということ。「あなたが聞いてないからよ」と人に向けた瞬間、それも抵抗になります。</p>
+
+  <div class="cue" style="margin-top:36px">
+   <h3>まとめ</h3>
+   <p>話し手が話すことに何の評価・判断も持たず、ほんのわずかな抵抗もなく、何も言うことがなくなるまで話させてあげる。賛成も反対もせず、話し手のところにあることを自分のところで再創作し、相手を「受け取られた」完了に残す。</p>
+  </div>
+ </div>
+</section>
+
+<!-- 見分ける -->
+<section data-v="drill" class="band">
+ <div class="wrap" style="max-width:820px">
+  <div class="row" style="justify-content:space-between">
+   <h2 style="margin:0">見分けるドリル</h2>
+   <select id="drillMode" style="width:auto">
+    <option value="add">聴き手の付け足しを見分ける</option>
+    <option value="fut">相手の未来を見分ける</option>
+   </select>
+  </div>
+  <div class="meter" style="margin:16px 0 6px"><i id="dMeter" style="width:0"></i></div>
+  <p class="small mute" id="dCount"></p>
+  <div class="card" style="margin-top:8px">
+   <p class="mute small" id="dLead"></p>
+   <p class="q" id="dQ"></p>
+   <div class="opts" id="dOpts"></div>
+   <p id="dWhy" style="margin:16px 0 0"></p>
+  </div>
+  <div class="row" style="margin-top:16px"><button class="pri" id="dNext">次へ</button><span class="mute" id="dScore"></span></div>
+ </div>
+</section>
+
+<!-- 記録 -->
+<section data-v="log" class="band">
+ <div class="wrap">
+  <h2>記録</h2>
+  <div class="stats card" id="stats"></div>
+  <div class="grid" style="margin-top:28px">
+   <div>
+    <h3>よく出る付け足し</h3>
+    <div class="bars" id="bars"></div>
+   </div>
+   <div>
+    <h3>振り返り</h3>
+    <div id="entries"></div>
+   </div>
+  </div>
+  <p class="small mute" style="margin-top:24px">記録はこのブラウザの中だけに保存されます。別の端末には届きません。</p>
+  <div class="row"><button id="copyBtn">記録をテキストでコピー</button><span class="small mute" id="copyMsg"></span></div>
+ </div>
+</section>
+</main>
+
+<dialog id="dlg">
+ <form id="refForm">
+  <h2>振り返り</h2>
+  <p class="mute small" id="refMeta"></p>
+  <label for="rWorld">この人は、どんな世界からそれを言っていた？</label>
+  <textarea id="rWorld" placeholder="例：自分のことを本気で心配していて、伝わらないもどかしさがあった"></textarea>
+  <label for="rRepeat">相手のくり返しは？</label>
+  <select id="rRepeat">
+   <option value="stop">止まった（完了したように見えた）</option>
+   <option value="less">弱まった・小声になった</option>
+   <option value="same">変わらず続いた</option>
+   <option value="na">わからない・くり返しはなかった</option>
+  </select>
+  <label for="rNote">自分が付け足していたこと、気づいたこと</label>
+  <textarea id="rNote"></textarea>
+  <div class="row" style="margin-top:18px"><button class="pri" type="submit">保存する</button><button type="button" id="refCancel">あとで</button></div>
+ </form>
+</dialog>
+
+<script>
+{
+const ADDS=[
+ {k:'opinion',n:'相手への意見',d:'話し手について何らかの意見を持って聴いている'},
+ {k:'know',n:'もう知ってる',d:'「言っていることはもうわかっている」になっている'},
+ {k:'guess',n:'言った以上の憶測',d:'相手が言ったこと以上の意味を想像してストーリーをつくる'},
+ {k:'conclude',n:'結論を出す',d:'「やっぱりこの人は頑固だ」と結論を導き出す'},
+ {k:'worry',n:'心配する',d:'言ったことについて心配しながら聴く'},
+ {k:'judge',n:'認めない・判決',d:'認めない、判決を下す'},
+ {k:'agree',n:'賛成か反対か',d:'賛成か反対かのどちらかから聴いている'},
+ {k:'make',n:'自分で何かを作る',d:'言ったことそのものから離れて、自分で何かを作ってしまう'},
+ {k:'style',n:'言い方への評価',d:'「なんでこんな言い方するの」と話し方を評価する'},
+ {k:'self',n:'聞き上手な自分',d:'「今日も聴けてるな、信頼されてるな」と自分に酔う'}
+];
+const FUTS=[
+ {k:'certain',n:'ほとんど確実な未来',d:'「どうせ明日もできない」実際に向かって生きている未来'},
+ {k:'wish',n:'願っている未来',d:'「もっとお店に貢献したい」'},
+ {k:'dream',n:'夢見ている未来',d:'「いつか人前で堂々と話せたら」'},
+ {k:'gaveup',n:'諦めている未来',d:'「でもできないんだよ、もう諦めてる」'},
+ {k:'worry',n:'心配している未来',d:'「きっと明日も失敗すると思う」'},
+ {k:'fear',n:'恐れている未来',d:'「そのうちクビになるんです」'},
+ {k:'auth',n:'権威から与えられた未来',d:'「親から、うちは接客に向かないと言われてきた」'}
+];
+const CUES=['何もなしから聴く。','足さない。引かない。そのまま掴む。','この人は、どんな世界から言っている？','賛成も反対もしなくていい。','言うことがなくなるまで、話させてあげる。','言われたことが、評価・判断の迷宮をくぐらずに届くように。','同じことをくり返していたら、まだ受け取られていない合図。'];
+const DRILL_ADD=[
+ {s:'「明日のプレゼン、絶対失敗します」',l:'（この子は昔から本番に弱いタイプだからな）',a:'conclude',w:'相手を「〜なタイプ」と決めた時点で、言ったことから離れて結論を出しています。'},
+ {s:'「野菜食べてるの？」',l:'（わかってるよ、何回目だよ）',a:'know',w:'「もう知ってる」は最も気づきにくい抵抗。相手はさらに強く言うようになります。'},
+ {s:'「結婚しないの？」',l:'（本当は近所の手前、自分が恥ずかしいんだろうな）',a:'guess',w:'相手は言ったことしか言っていない。その裏を想像するのは、言った以上の憶測です。'},
+ {s:'「野球、休みたい」',l:'（そんなことで休むなんて甘い）',a:'judge',w:'判決を下すと、相手は受け取られないまま、同じことを言い続けます。'},
+ {s:'「最近、眠れないんです」',l:'（大丈夫かな、病院に行った方がいいんじゃないか）',a:'worry',w:'心配は思いやりに見えて、相手の言ったことそのものから注意が離れています。'},
+ {s:'「この仕事、向いてないと思う」',l:'（うん、正直それは私もそう思う）',a:'agree',w:'賛成も付け足しのひとつ。受け取ることは、賛成してもらう体験とは違います。'},
+ {s:'「片付けろってうるさいな」',l:'（なんでそんな反抗的な言い方しかできないの）',a:'style',w:'話し方・言い方への評価や判断も、一切含めずに聴きます。'},
+ {s:'「部長がまた無茶を言ってきて」',l:'（今日もちゃんと聴けてる。頼られてるな、自分）',a:'self',w:'聞き上手だと思っている人ほど、自分に酔って実はあまり聴いていないことがあります。'},
+ {s:'「どうせ私なんて」',l:'（この人、要するに自己肯定感の問題なんだな。あの本に書いてあった）',a:'make',w:'言ったことから離れ、自分の知識で別の話を作っています。経験が増えるほど起きやすくなります。'},
+ {s:'「難しい、難しい」',l:'（この人はいつも言い訳ばかりだ）',a:'opinion',w:'話し手についての意見を持ったまま聴くと、その意見が言葉を歪めます。'}
+];
+const DRILL_FUT=[
+ {s:'「どうせ明日も接客うまくできない」',a:'certain'},
+ {s:'「もっとお店に貢献したいとは思ってるんです」',a:'wish'},
+ {s:'「いつか自分の店を持てたらいいな」',a:'dream'},
+ {s:'「でも無理なんですよ。もう諦めてます」',a:'gaveup'},
+ {s:'「きっと明日もまた失敗すると思う、心配で」',a:'worry'},
+ {s:'「そのうちクビになるんじゃないかって怖い」',a:'fear'},
+ {s:'「うちは自己表現ができない家だって、ずっと言われてきた」',a:'auth'},
+ {s:'「算数、どうせ0点だよ」',a:'certain'},
+ {s:'「先生にも、あなたは人前に向かないって言われた」',a:'auth'}
+];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='hontou-kiku-v1';
+let db={sessions:[]};
+try{db=JSON.parse(localStorage.getItem(KEY))||db}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+
+/* state */
+let st={sec:0,run:false,counts:{},cue:0,dMode:'add',dIdx:0,dOk:0,dDone:0,dAns:null};
+let timer=null,lastTick=0;
+
+/* views */
+const views=['practice','learn','drill','log'];
+function route(){
+ const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'practice';
+ document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
+ document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if(v==='log')renderLog();
+}
+
+/* practice */
+function renderTaps(){
+ $('taps').innerHTML=ADDS.map(a=>`<button data-k="${a.k}" title="${esc(a.d)}" class="${st.counts[a.k]?'hit':''}"><span>${esc(a.n)}</span><b>${st.counts[a.k]||0}</b></button>`).join('');
+}
+function renderClock(){
+ const m=Math.floor(st.sec/60),s=st.sec%60;
+ $('clock').textContent=m+':'+String(s).padStart(2,'0');
+ $('arc').setAttribute('stroke-dashoffset',326.7*(1-(st.sec%300)/300));
+ $('clockSub').textContent=st.run?'何もなしから聴いている':(st.sec?'一時停止中':'聴いている時間');
+ $('startBtn').textContent=st.run?'一時停止':(st.sec?'再開する':'聴きはじめる');
+ $('cueText').textContent=CUES[st.cue%CUES.length];
+}
+function tick(){st.sec++;if(st.sec%20===0)st.cue++;renderClock();snap()}
+function startStop(){
+ st.run=!st.run;
+ clearInterval(timer);
+ if(st.run)timer=setInterval(tick,1000);
+ renderClock();snap();
+}
+$('startBtn').addEventListener('click',startStop);
+$('taps').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-k]');if(!b)return;
+ st.counts[b.dataset.k]=(st.counts[b.dataset.k]||0)+1;
+ st.cue=0;renderTaps();renderClock();snap();
+});
+$('resetBtn').addEventListener('click',()=>{clearInterval(timer);st.run=false;st.sec=0;st.counts={};st.cue=0;renderTaps();renderClock();snap()});
+$('endBtn').addEventListener('click',()=>{
+ clearInterval(timer);st.run=false;renderClock();
+ const tot=Object.values(st.counts).reduce((a,b)=>a+b,0);
+ $('refMeta').textContent=`${$('who').value||'相手'}　・　${Math.round(st.sec/60)}分　・　気づいた付け足し ${tot}回`;
+ try{$('dlg').showModal()}catch(e){$('dlg').setAttribute('open','')}
+});
+$('refCancel').addEventListener('click',()=>$('dlg').close());
+$('refForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const d=new Date();
+ db.sessions.unshift({t:d.getTime(),who:$('who').value,said:$('said').value,sec:st.sec,counts:{...st.counts},world:$('rWorld').value,repeat:$('rRepeat').value,note:$('rNote').value});
+ save();
+ $('dlg').close();
+ ['rWorld','rNote','said'].forEach(i=>$(i).value='');$('rRepeat').value='stop';
+ st.sec=0;st.counts={};st.cue=0;renderTaps();renderClock();snap();
+ location.hash='log';
+});
+
+/* learn */
+$('futures').innerHTML=FUTS.map(f=>`<div class="fut"><b>${esc(f.n)}</b><span class="small mute">${esc(f.d)}</span></div>`).join('');
+$('maze').innerHTML=ADDS.map((a,i)=>`<div><span>${i+1}</span><span><b>${esc(a.n)}</b>　${esc(a.d)}</span></div>`).join('');
+
+/* drill */
+function shuffle(a){return a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1])}
+let deck=[];
+function newDeck(){deck=shuffle(st.dMode==='add'?DRILL_ADD:DRILL_FUT);st.dIdx=0;st.dOk=0;st.dDone=0;st.dAns=null}
+function renderDrill(){
+ const add=st.dMode==='add',it=deck[st.dIdx];
+ $('dMeter').style.width=(st.dDone/deck.length*100)+'%';
+ $('dCount').textContent=`${Math.min(st.dIdx+1,deck.length)} / ${deck.length}`;
+ $('dScore').textContent=st.dDone?`${st.dDone}問中 ${st.dOk}問 正解`:'';
+ $('dLead').textContent=add?`相手が言った：${it.s}　聴き手の内側：`:'相手のこの言葉は、どの未来？';
+ $('dQ').textContent=add?it.l:it.s;
+ const opts=add?shuffle(ADDS.filter(a=>a.k!==it.a)).slice(0,3).concat(ADDS.find(a=>a.k===it.a)):FUTS;
+ const list=add?shuffle(opts):opts;
+ $('dOpts').innerHTML=list.map(o=>{
+  let c='';if(st.dAns){if(o.k===it.a)c='ok';else if(o.k===st.dAns)c='ng'}
+  return `<button data-k="${o.k}" class="${c}" ${st.dAns?'disabled':''}>${esc(o.n)}</button>`}).join('');
+ const right=add?ADDS.find(a=>a.k===it.a):FUTS.find(f=>f.k===it.a);
+ $('dWhy').textContent=st.dAns?((st.dAns===it.a?'その通り。':`答えは「${right.n}」。`)+(add?it.w:'否定せず、これもテーブルの上に出してもらう未来です。')):'';
+ $('dNext').textContent=st.dIdx>=deck.length-1&&st.dAns?'もう一周':'次へ';
+ $('dNext').disabled=!st.dAns;
+}
+$('dOpts').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-k]');if(!b||st.dAns)return;
+ st.dAns=b.dataset.k;st.dDone++;if(st.dAns===deck[st.dIdx].a)st.dOk++;renderDrill();
+});
+$('dNext').addEventListener('click',()=>{
+ if(st.dIdx>=deck.length-1){newDeck()}else{st.dIdx++;st.dAns=null}
+ renderDrill();
+});
+$('drillMode').addEventListener('change',e=>{st.dMode=e.target.value;newDeck();renderDrill()});
+
+/* log */
+const REP={stop:'止まった',less:'弱まった',same:'続いた',na:'—'};
+function renderLog(){
+ const S=db.sessions,n=S.length;
+ const mins=Math.round(S.reduce((a,s)=>a+s.sec,0)/60);
+ const judged=S.filter(s=>s.repeat!=='na'),stops=judged.filter(s=>s.repeat==='stop').length;
+ const days=new Set(S.map(s=>new Date(s.t).toDateString())).size;
+ $('stats').innerHTML=[[n,'回 聴いた'],[mins,'分 何もなしから'],[days,'日 練習した'],[judged.length?Math.round(stops/judged.length*100)+'%':'—','くり返しが止まった']].map(x=>`<div><b>${x[0]}</b><span class="mute">${x[1]}</span></div>`).join('');
+ const tot={};S.forEach(s=>Object.entries(s.counts||{}).forEach(([k,v])=>tot[k]=(tot[k]||0)+v));
+ const max=Math.max(1,...Object.values(tot));
+ const rows=ADDS.filter(a=>tot[a.k]).sort((a,b)=>tot[b.k]-tot[a.k]);
+ $('bars').innerHTML=rows.length?rows.map(a=>`<div class="bar"><span>${esc(a.n)}</span><i style="width:${tot[a.k]/max*100}%"></i><span>${tot[a.k]}</span></div>`).join(''):'<div class="empty">練習中にタップした付け足しが、ここに並びます。自分のくせが見えてきます。</div>';
+ $('entries').innerHTML=n?S.slice(0,30).map((s,i)=>{
+  const d=new Date(s.t);
+  return `<div class="entry"><h3>${esc(s.who||'相手')}　<span class="mute small">${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}・${Math.round(s.sec/60)}分・くり返し：${REP[s.repeat]||'—'}</span></h3>
+  ${s.said?`<p class="small" style="margin:4px 0">言っていたこと：${esc(s.said)}</p>`:''}
+  ${s.world?`<p style="margin:4px 0">相手の世界：${esc(s.world)}</p>`:''}
+  ${s.note?`<p class="small mute" style="margin:4px 0">${esc(s.note)}</p>`:''}
+  <button data-del="${i}" class="small" style="min-height:36px;margin-top:4px">削除</button></div>`}).join(''):'<div class="empty">まだ記録はありません。「聴く」で一度聴いて、振り返りを保存してみましょう。</div>';
+}
+$('entries').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-del]');if(!b)return;
+ if(b.dataset.c){db.sessions.splice(+b.dataset.del,1);save();renderLog()}else{b.dataset.c=1;b.textContent='もう一度押すと削除'}
+});
+$('copyBtn').addEventListener('click',async()=>{
+ const txt=db.sessions.map(s=>{const d=new Date(s.t);return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${s.who||'相手'}（${Math.round(s.sec/60)}分・くり返し：${REP[s.repeat]||'—'}）\n言っていたこと：${s.said||''}\n相手の世界：${s.world||''}\n気づき：${s.note||''}`}).join('\n\n');
+ try{await navigator.clipboard.writeText(txt||'記録なし');$('copyMsg').textContent='コピーしました'}catch(e){$('copyMsg').textContent='コピーできませんでした'}
+});
+
+/* hot reload state */
+function snap(){window.claude?.hot?.snapshot?.(()=>({sec:st.sec,counts:st.counts,cue:st.cue,who:$('who').value,said:$('said').value}))}
+['who','said'].forEach(i=>$(i).addEventListener('input',snap));
+function start(d){
+ if(d&&typeof d.sec==='number'){st.sec=d.sec;st.counts=d.counts||{};st.cue=d.cue||0;$('who').value=d.who||'';$('said').value=d.said||''}
+ renderTaps();renderClock();newDeck();renderDrill();route();
+}
+addEventListener('hashchange',route);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
